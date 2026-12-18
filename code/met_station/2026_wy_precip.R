@@ -36,7 +36,6 @@ daily_summaries <- read_csv(file = "data/NOAA_weather_station/NOAA_daily_summari
   ))
 
 #create data frame for 2026 water year
-#(first 67 days of 2026 water year)
 water_year_2026 <- daily_summaries %>% 
   filter(date > "2025-08-31" & date < "2026-09-01") %>% 
   mutate(cumulative_prcp = cumsum(prcp))
@@ -66,14 +65,29 @@ very_wet_days <- water_year_2026 %>%
 #total precip (inches)
 sum(water_year_2026$prcp)
 
-#total rainfall for water year = [8.27] inches
+#total rainfall for water year = [22.14] inches
 
-precip_fig <- ggplot(data = water_year_2026, aes(x = date, y = prcp)) +
+# make daily rainfall figure
+fig_precip <- ggplot(data = water_year_2026, aes(x = date, y = prcp)) +
   geom_col(color = "darkblue") +
   ylab("Daily rainfall (in)") +
   xlab("Date") +
-  scale_x_date(breaks = "1 months", date_labels = "%b", expand = c(0,0)) +
-  scale_y_continuous(expand = c(0,0)) +
+  scale_x_date(breaks = "1 months", 
+               date_labels = "%b", 
+               expand = c(0,0)) +
+  scale_y_continuous(expand = c(0,0),
+                     limits = function(x) range(breaks_extended()(x)), # round axis up limit to the next break
+                     breaks = scales::breaks_width(0.5)) +
   theme_cowplot()
 
-precip_fig
+fig_precip
+
+ggsave(fig_precip, 
+       filename = paste0("figures/rainfall/year_9_report/2025_2026_wy_daily_precip_",
+                         format(Sys.time(), "%Y-%m-%d"),
+                         ".png"),
+       width = 6,
+       height = 4.5,
+       units = "in",
+       bg = "white"
+)
