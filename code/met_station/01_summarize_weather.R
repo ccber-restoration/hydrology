@@ -8,6 +8,10 @@ source("code/met_station/00_prep_rainfall_data.R")
 # cumulative rainfall figure
 source("code/met_station/function_plot_cumulative_rain.R")
 
+# configure variable to use for Goleta's long-term annual rainfall average
+# from this report for Goleta Fire Station (starts in 1941): https://files.countyofsb.org/pwd/hydrology/historic%20data/rainfall/440mdd.pdf
+avg_rainfall_lt <- 18.43
+
 ## Create figs ----
 
 
@@ -130,35 +134,31 @@ ggsave(cumulative_curves_y9, file = paste0("figures/rainfall/year_9_report/rainf
 
 # 4. annual bar graph ----
 
-
 # all available full years
-annual_rainfall_all <- daily_rain %>% 
+annual_rainfall_all <- daily_rain_formatted %>% 
   group_by(lwy) %>% 
   summarize(total_rainfall = sum(prcp),
             ndays = n()) %>%   
   # filter years
-  filter(lwy >2008) %>% 
-  filter(lwy <2027)
+  filter(lwy >2008) 
 
 # all years relevant to NCOS
-annual_rainfall_NCOS <- daily_rain %>% 
+annual_rainfall_NCOS <- daily_rain_formatted %>% 
   group_by(lwy) %>% 
   summarize(total_rainfall = round(sum(prcp),1),
-            ndays = n()) %>%   
-  # filter years
-  filter(lwy >2017 & lwy <2027) 
+            ndays = n()) |> 
+  filter(lwy > 2017)
 
 annual_rainfall_NCOS_y1_8 <- annual_rainfall_NCOS |> 
-  filter(lwy <2026)
+  filter(lwy < 2026) 
 
 # write this to rds file for use in other repos 
-write_rds(annual_rainfall_NCOS_y1_8, file = "data/NOAA_weather_station/annual_rainfall_NCOS_y1_8.rds")
+# write_rds(annual_rainfall_NCOS_y1_8, file = "data/NOAA_weather_station/annual_rainfall_NCOS_y1_8.rds")
 
 annual_rainfall_NCOS_y1_9 <- annual_rainfall_NCOS |> 
-  filter(lwy <2027)
+  filter(lwy < 2027)
 
-write_rds(annual_rainfall_NCOS_y1_9, file = "data/NOAA_weather_station/annual_rainfall_NCOS_y1_9.rds")
-
+# write_rds(annual_rainfall_NCOS_y1_9, file = "data/NOAA_weather_station/annual_rainfall_NCOS_y1_9.rds")
 
 # create bar plots
 
@@ -175,7 +175,6 @@ fig_annual_rain_all <- ggplot(data = annual_rainfall_all, aes(x = lwy, y = total
 
 fig_annual_rain_all
 
-
 ## y8 annual rainfall at NCOS ----
 fig_annual_rain_y8 <- ggplot(data = annual_rainfall_NCOS_y1_8, aes(x = lwy, y = total_rainfall)) +
   geom_col(fill = "darkblue") +
@@ -189,19 +188,20 @@ fig_annual_rain_y8 <- ggplot(data = annual_rainfall_NCOS_y1_8, aes(x = lwy, y = 
 
 fig_annual_rain_y8
 
-# save to file
-ggsave(plot = fig_annual_rain_y8, 
-       filename = paste0("figures/rainfall/year_8_report/total_annual_rainfall_y1_y8_",
-                         format(Sys.time(), "%Y-%m-%d"),
-                         ".png"),
-       width = 6,
-       height = 4.5,
-       units = "in",
-       bg = "white")
+# # save to file
+# ggsave(plot = fig_annual_rain_y8, 
+#        filename = paste0("figures/rainfall/year_8_report/total_annual_rainfall_y1_y8_",
+#                          format(Sys.time(), "%Y-%m-%d"),
+#                          ".png"),
+#        width = 6,
+#        height = 4.5,
+#        units = "in",
+#        bg = "white")
 
 ## y9 annual rainfall at NCOS ----
 fig_annual_rain_y9 <- ggplot(data = annual_rainfall_NCOS_y1_9, aes(x = lwy, y = total_rainfall)) +
   geom_col(fill = "darkblue") +
+  geom_hline(yintercept = avg_rainfall_lt, linetype = "dashed") +
   geom_text(aes(label = total_rainfall), vjust = -0.5, size = 4) +
   # geom_line() +
   scale_y_continuous(expand = c(0,NA), limits = c(0,31), breaks = breaks_width(5)) +
@@ -211,8 +211,6 @@ fig_annual_rain_y9 <- ggplot(data = annual_rainfall_NCOS_y1_9, aes(x = lwy, y = 
   xlab("Water year")
 
 fig_annual_rain_y9
-
-
 
 # save to file
 ggsave(plot = fig_annual_rain_y9, 
