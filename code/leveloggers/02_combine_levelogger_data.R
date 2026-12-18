@@ -22,7 +22,7 @@ library(scales)
 library(measurements)
 library(hms)
 
-#interactive plots for exploration
+# interactive plots for exploration
 library(plotly)
 
 # define start and end of 2025 (2024-2025) water year
@@ -220,11 +220,11 @@ phelps_wy_25_a <- read_csv(file = "data/leveloggers/Phelps_Creek_Marymount_Bridg
   clean_names() %>%
   select(-ms) %>% 
   mutate(
-    #parse date from character to date format
+    # parse date from character to date format
     date = mdy(date),
-    #convert level from m to ft
+    # convert level from m to ft
     comp_level_ft = conv_unit(level, "m", "ft"),
-    #create datetime variable, first converting date to POSIXct
+    # create datetime variable, first converting date to POSIXct
     datetime = as.POSIXct(date) + time) 
 
 phelps_wy_25_b <- read_csv(file = "data/leveloggers/Phelps_Creek_Marymount_Bridge/Phelps_05.10.25_05.20.25_Compensated.csv") %>%
@@ -234,11 +234,11 @@ phelps_wy_25_b <- read_csv(file = "data/leveloggers/Phelps_Creek_Marymount_Bridg
 phelps_wy_25_c <- read_csv(file = "data/leveloggers/Phelps_Creek_Marymount_Bridge/Phelps_05.20.25_08.29.25_Compensated.csv", skip = 11) %>%
   clean_names() %>% 
   mutate(
-    #parse date from character to date format
+    # parse date from character to date format
     date = mdy(date),
-    #convert level from m to ft
+    # convert level from m to ft
     comp_level_ft = conv_unit(level, "m", "ft"),
-    #create datetime variable, first converting date to POSIXct
+    # create datetime variable, first converting date to POSIXct
     datetime = as.POSIXct(date) + time) %>% 
   select(-ms)
  
@@ -251,11 +251,11 @@ phelps_wy_26_a <- read_csv(file = "data/leveloggers/Phelps_Creek_Marymount_Bridg
 phelps_wy_26_b <- read_csv(file = "data/leveloggers/Phelps_Creek_Marymount_Bridge/Phelps_2025.11.18_2026.03.03_Compensated.csv", skip = 11) %>%
   clean_names() %>% 
   mutate(
-    #parse date from character to date format
+    # parse date from character to date format
     date = mdy(date),
-    #convert level from m to ft
+    # convert level from m to ft
     comp_level_ft = conv_unit(level, "m", "ft"),
-    #create datetime variable, first converting date to POSIXct
+    # create datetime variable, first converting date to POSIXct
     datetime = as.POSIXct(date) + time) %>% 
   select(-ms)
 
@@ -263,21 +263,21 @@ phelps_wy_26_b <- read_csv(file = "data/leveloggers/Phelps_Creek_Marymount_Bridg
 phelps_wy_26_c <- read_csv(file = "data/leveloggers/Phelps_Creek_Marymount_Bridge/Phelps_2026.03.03_2026.04.01_Compensated.csv", skip = 11) %>%
   clean_names() %>% 
   mutate(
-    #parse date from character to date format
+    # parse date from character to date format
     date = mdy(date),
-    #convert level from m to ft
+    # convert level from m to ft
     comp_level_ft = conv_unit(level, "m", "ft"),
-    #create datetime variable, first converting date to POSIXct
+    # create datetime variable, first converting date to POSIXct
     datetime = as.POSIXct(date) + time) %>% 
   select(-ms)
 
-#combine six Phelps dataframes into one
+# combine six Phelps dataframes into one
 phelps_wy_25_26 <- bind_rows(phelps_wy_25_a, phelps_wy_25_b, phelps_wy_25_c,
                              phelps_wy_26_a, phelps_wy_26_b, phelps_wy_26_c) %>% 
-  #remove level column in meters
+  # remove level column in meters
   select(-level) %>% 
   mutate(
-         #adjust water level by logger elevation
+         # adjust water level by logger elevation
          wse = comp_level_ft + 9.99,
          station = "Phelps")
 
