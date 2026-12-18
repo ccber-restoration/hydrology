@@ -53,14 +53,17 @@ as.Date(missing_date)
 rainy_days <- water_year_2026 %>% 
   filter(prcp >= 0.1)
 
-# [24] days with more than 0.1 inch of rain
+# [] days with more than 0.1 inch of rain
 
 very_wet_days <- water_year_2026 %>% 
   filter(prcp >= 1)
 
-# [7] days with more than 1 inch of rain
+nrow(very_wet_days)
+#  days with more than 1 inch of rain
 
-# single rainiest day was [2025-11-14] with [2.57] inches of rain
+# check single rainiest day
+water_year_2026 |> 
+  slice_max(prcp)
 
 # total precip (inches)
 sum(water_year_2026$prcp)
