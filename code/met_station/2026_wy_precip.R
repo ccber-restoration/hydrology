@@ -20,7 +20,7 @@ library(scales)
 
 source("code/met_station/function_assign_water_years.R")
 
-#read in NOAA daily summaries from 2008-08-14 through 2025-12-06
+# read in NOAA daily summaries from 2008-08-14 through 2025-12-06
 daily_summaries <- read_csv(file = "data/NOAA_weather_station/NOAA_daily_summaries_USW00053152_full_2026-09-05.csv") %>% 
   clean_names() %>% 
   #create columns for month and year
@@ -35,12 +35,12 @@ daily_summaries <- read_csv(file = "data/NOAA_weather_station/NOAA_daily_summari
     .default = year
   ))
 
-#create data frame for 2026 water year
+# create data frame for 2026 water year
 water_year_2026 <- daily_summaries %>% 
   filter(date > "2025-08-31" & date < "2026-09-01") %>% 
   mutate(cumulative_prcp = cumsum(prcp))
 
-#check for missing dates 
+# check for missing dates 
 start_date <- as.Date("2025-09-01")
 end_date <- as.Date("2026-08-31")
 all_expected_dates <- seq(from = start_date, to = end_date, by = "day")
@@ -49,23 +49,23 @@ missing_date <- setdiff(all_expected_dates, water_year_2026$date)
 
 as.Date(missing_date)
 
-#how many days with more than 0.1 inch of precip
+# how many days with more than 0.1 inch of precip
 rainy_days <- water_year_2026 %>% 
   filter(prcp >= 0.1)
 
-#[24] days with more than 0.1 inch of rain
+# [24] days with more than 0.1 inch of rain
 
 very_wet_days <- water_year_2026 %>% 
   filter(prcp >= 1)
 
-#[7] days with more than 1 inch of rain
+# [7] days with more than 1 inch of rain
 
-#single rainiest day was [2025-11-14] with [2.57] inches of rain
+# single rainiest day was [2025-11-14] with [2.57] inches of rain
 
-#total precip (inches)
+# total precip (inches)
 sum(water_year_2026$prcp)
 
-#total rainfall for water year = [22.14] inches
+# total rainfall for water year = [22.14] inches
 
 # make daily rainfall figure
 fig_precip <- ggplot(data = water_year_2026, aes(x = date, y = prcp)) +
